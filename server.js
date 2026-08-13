@@ -7,22 +7,23 @@ const persona = require("./persona");
 dotenv.config();
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
-// Allow frontend to communicate with backend
+// Middleware
 app.use(cors());
-
-// Allow JSON requests
 app.use(express.json());
+
+// Serve frontend files from public folder
+app.use(express.static("public"));
 
 // Gemini AI
 const ai = new GoogleGenAI({
     apiKey: process.env.GEMINI_API_KEY
 });
 
-// Test route
+// Home page
 app.get("/", (req, res) => {
-    res.send("Personal AI Chatbot Server is running!");
+    res.sendFile(__dirname + "/public/test.html");
 });
 
 // Chat API
@@ -37,12 +38,13 @@ app.post("/chat", async (req, res) => {
         }
 
         const response = await ai.models.generateContent({
-    model: "gemini-3.6-flash",
-    contents: `${persona}
+            model: "gemini-3.6-flash",
+            contents: `${persona}
 
 USER QUESTION:
 ${userMessage}`
-});
+        });
+
         res.json({
             reply: response.text
         });
